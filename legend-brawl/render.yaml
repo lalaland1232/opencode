@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: legend-brawl
+    env: node
+    buildCommand: npm install && npm run build
+    startCommand: node server/prod-server.js
+    envVars:
+      - key: PORT
+        value: 3000

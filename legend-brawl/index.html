@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legend Brawl</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0a12;font-family:'Segoe UI',Arial,sans-serif;color:#fff;user-select:none}
+canvas{display:block}
+
+#connecting{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  display:none;align-items:center;justify-content:center;
+  background:#0a0a12;z-index:150;font-size:24px;color:#888
+}
+
+#mode-select{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:linear-gradient(135deg,#0a0a12 0%,#1a1a2e 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100
+}
+#mode-select h1{
+  font-size:72px;background:linear-gradient(45deg,#4facfe,#00f2fe);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:8px
+}
+#mode-select .subtitle{color:#888;font-size:18px;margin-bottom:40px}
+.mode-buttons{display:flex;gap:30px;flex-wrap:wrap;justify-content:center}
+.mode-btn{
+  padding:30px 50px;font-size:22px;font-weight:bold;border:none;border-radius:20px;
+  cursor:pointer;transition:all 0.2s;text-align:center;min-width:200px
+}
+.mode-btn:hover{transform:scale(1.05)}
+.mode-btn .label{font-size:14px;color:rgba(255,255,255,0.7);margin-top:8px}
+#host-online-btn{background:linear-gradient(45deg,#4facfe,#00f2fe);color:#fff}
+#join-online-btn{background:linear-gradient(45deg,#ff6b6b,#ff8e53);color:#fff}
+#local-btn{background:linear-gradient(45deg,#6bcb77,#2d8f3f);color:#fff}
+
+.team-select{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:linear-gradient(135deg,#0a0a12 0%,#1a1a2e 100%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100
+}
+.team-select h1{
+  font-size:48px;background:linear-gradient(45deg,#4facfe,#00f2fe);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:20px
+}
+.team-select .subtitle{color:#888;font-size:16px;margin-bottom:20px}
+.char-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:360px;margin-bottom:20px}
+.char-card{
+  width:80px;height:80px;border-radius:12px;overflow:hidden;
+  border:2px solid #333;cursor:pointer;transition:all 0.2s;opacity:0.6;
+  background:#1a1a2e
+}
+.char-card:hover{opacity:1;border-color:#4facfe;transform:scale(1.08)}
+.char-card.picked{opacity:1;border-color:#4facfe;box-shadow:0 0 15px rgba(79,172,254,0.4)}
+.char-card img{width:100%;height:100%;object-fit:cover}
+.start-btn{
+  padding:16px 60px;font-size:22px;font-weight:bold;
+  background:linear-gradient(45deg,#4facfe,#00f2fe);
+  border:none;border-radius:30px;color:#fff;cursor:pointer;
+  transition:all 0.2s;opacity:0.5;pointer-events:none;margin-top:10px
+}
+.start-btn.active{opacity:1;pointer-events:auto}
+.start-btn.active:hover{transform:scale(1.05);box-shadow:0 0 30px rgba(79,172,254,0.4)}
+.start-btn:disabled{opacity:0.4;pointer-events:none}
+
+/* code display */
+#code-display{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:rgba(10,10,18,0.95);
+  display:none;flex-direction:column;align-items:center;justify-content:center;z-index:120;
+  text-align:center
+}
+#code-display h2{font-size:28px;color:#888;margin-bottom:10px}
+#code-display .code-box{
+  font-size:96px;font-weight:bold;letter-spacing:16px;
+  background:linear-gradient(45deg,#4facfe,#00f2fe);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  padding:20px 40px;margin-bottom:10px
+}
+#code-display .hint{color:#666;font-size:18px;margin-bottom:8px}
+#code-display .status{color:#4facfe;font-size:20px;margin-top:8px;animation:pulse 1.5s infinite}
+#code-display .status.done{color:#6bcb77;animation:none}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+#code-display .back-btn{
+  margin-top:30px;padding:12px 30px;font-size:16px;font-weight:bold;
+  background:#333;border:none;border-radius:20px;color:#aaa;cursor:pointer;
+  transition:all 0.2s
+}
+#code-display .back-btn:hover{background:#444;color:#fff}
+
+/* code input */
+#code-input{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  background:linear-gradient(135deg,#0a0a12 0%,#1a1a2e 100%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100
+}
+#code-input h1{
+  font-size:48px;background:linear-gradient(45deg,#ff6b6b,#ff8e53);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:10px
+}
+#code-input .subtitle{color:#888;font-size:16px;margin-bottom:30px}
+#code-input input{
+  font-size:48px;letter-spacing:12px;text-align:center;width:220px;padding:10px 20px;
+  background:#1a1a2e;border:2px solid #4facfe;border-radius:12px;color:#fff;
+  outline:none;font-weight:bold;text-transform:uppercase
+}
+#code-input input:focus{border-color:#00f2fe;box-shadow:0 0 20px rgba(0,242,254,0.3)}
+#code-input .code-join-btn{
+  margin-top:25px;padding:16px 60px;font-size:22px;font-weight:bold;
+  background:linear-gradient(45deg,#ff6b6b,#ff8e53);
+  border:none;border-radius:30px;color:#fff;cursor:pointer;transition:all 0.2s;
+  opacity:0.5;pointer-events:none
+}
+#code-input .code-join-btn.active{opacity:1;pointer-events:auto}
+#code-input .code-join-btn.active:hover{transform:scale(1.05);box-shadow:0 0 30px rgba(255,107,107,0.4)}
+#code-input .error{color:#ff4444;font-size:16px;margin-top:15px;display:none}
+#code-input .back-btn{
+  margin-top:20px;padding:12px 30px;font-size:16px;font-weight:bold;
+  background:#333;border:none;border-radius:20px;color:#aaa;cursor:pointer;
+  transition:all 0.2s
+}
+#code-input .back-btn:hover{background:#444;color:#fff}
+
+#hud{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:10;display:none
+}
+#team-hud{
+  position:absolute;top:0;left:0;right:0;
+  display:flex;justify-content:flex-start;padding:10px 20px
+}
+.hud-team{display:flex;gap:10px;flex-direction:column}
+.hud-team .char-hud.active{border-color:#4facfe;background:rgba(79,172,254,0.15)}
+.char-hud{
+  background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);
+  border-radius:10px;padding:6px 12px;display:flex;align-items:center;gap:8px;
+  border:1px solid rgba(79,172,254,0.2);min-width:130px
+}
+.char-hud .avatar{width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0}
+.char-hud .avatar img{width:100%;height:100%;object-fit:cover}
+.char-hud .info{flex:1;min-width:0}
+.char-hud .name{font-size:11px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.char-hud .hp-row{display:flex;align-items:center;gap:4px;margin-top:2px}
+.char-hud .hp-bar-bg{flex:1;height:4px;background:#333;border-radius:2px;overflow:hidden}
+.char-hud .hp-bar{height:100%;background:linear-gradient(90deg,#4facfe,#00f2fe);border-radius:2px;transition:width 0.2s}
+.char-hud .hp-text{font-size:9px;color:#aaa;min-width:24px;text-align:right}
+.char-hud.dead{opacity:0.3}
+
+#game-over{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(0,0,0,0.9);padding:50px 70px;border-radius:30px;
+  text-align:center;display:none;z-index:200;
+  border:3px solid #4facfe;box-shadow:0 0 50px rgba(79,172,254,0.3)
+}
+#game-over h1{font-size:56px;margin-bottom:10px}
+#game-over p{font-size:22px;color:#aaa;margin-bottom:25px}
+#restart-btn{
+  padding:14px 40px;font-size:18px;font-weight:bold;
+  background:linear-gradient(45deg,#4facfe,#00f2fe);
+  border:none;border-radius:30px;color:#fff;cursor:pointer;transition:transform 0.2s
+}
+#restart-btn:hover{transform:scale(1.05)}
+</style>
+</head>
+<body>
+
+<div id="connecting">Connecting to server...</div>
+
+<div id="mode-select">
+  <h1>LEGEND BRAWL</h1>
+  <div class="subtitle">Online 2v2 Arena Brawler</div>
+  <div class="mode-buttons">
+    <button id="host-online-btn" class="mode-btn">Host Online<div class="label">Create a room with a code</div></button>
+    <button id="join-online-btn" class="mode-btn">Join Online<div class="label">Enter a room code</div></button>
+    <button id="local-btn" class="mode-btn">Local Game<div class="label">Split-screen on this PC</div></button>
+  </div>
+</div>
+
+<div id="code-display">
+  <h2>Room Code</h2>
+  <div class="code-box" id="room-code-text">ABCD</div>
+  <div class="hint">Share this code with your opponent</div>
+  <div class="status" id="room-status">Waiting for opponent...</div>
+  <button class="back-btn" id="code-display-back">Cancel</button>
+</div>
+
+<div id="code-input">
+  <h1>Join Game</h1>
+  <div class="subtitle">Enter the room code from the host</div>
+  <input type="text" id="code-input-field" maxlength="4" placeholder="CODE" autocomplete="off">
+  <div class="error" id="code-error">Invalid room code</div>
+  <button class="code-join-btn" id="code-join-btn">Join</button>
+  <button class="back-btn" id="code-input-back">Back</button>
+</div>
+
+<div id="team-select-online" class="team-select">
+  <h1 id="online-select-title">Pick 2 Champions</h1>
+  <div class="subtitle">Click two champions for your team</div>
+  <div class="char-grid" id="grid-online"></div>
+  <button class="start-btn" id="online-start-btn">READY</button>
+</div>
+
+<div id="team-select-host" class="team-select">
+  <h1>Local Game</h1>
+  <div class="team-section" style="display:flex;gap:60px;margin-bottom:20px">
+    <div class="player-pick">
+      <h2>Player 1 (WASD+Space)</h2>
+      <div class="char-grid" id="grid-host-p1"></div>
+    </div>
+    <div class="player-pick p2">
+      <h2>Player 2 (Arrow Keys)</h2>
+      <div class="char-grid" id="grid-host-p2"></div>
+    </div>
+  </div>
+  <button id="host-start-btn" class="start-btn">FIGHT!</button>
+</div>
+
+<div id="hud">
+  <div id="team-hud"></div>
+</div>
+
+<div id="game-over"><h1 id="winner-text"></h1><p id="game-over-sub"></p><button id="restart-btn">Play Again</button></div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
